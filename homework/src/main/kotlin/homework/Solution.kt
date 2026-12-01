@@ -1,5 +1,11 @@
 package homework
 
+data class BookInfo(
+    val title: String,
+    val author: String,
+    val genre: Genre
+)
+
 enum class Genre(val label: String) {
     FANTASY("Фэнтези"),
     ADVENTURE("Приключения"),
@@ -46,7 +52,7 @@ class Book(
         isAvailable = true
         return true
     }
-    fun BookInfo(): BookInfo {
+    fun info(): BookInfo {
         return BookInfo(title, author, genre)
     }
 }
@@ -133,8 +139,3 @@ class Library(private val books: Array<Book>, private val notifier: Notifier) {
         return str
     }
 }
-data class BookInfo(
-    val title: String,
-    val author: String,
-    val genre: Genre
-)
