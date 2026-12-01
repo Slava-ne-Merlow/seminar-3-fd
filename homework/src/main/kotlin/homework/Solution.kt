@@ -92,7 +92,7 @@ class Library(private val books: Array<Book>, private val notifier: Notifier) {
             if (book.id == id){
                 if (!book.borrow()) return false
                 else {
-                    println("Выдана книга: ${book.title}")
+                    notifier.send("Выдана книга: ${book.title}")
                     return true
                 }
             }
@@ -106,7 +106,7 @@ class Library(private val books: Array<Book>, private val notifier: Notifier) {
             if (book.id == id){
                 if (!book.returnToLibrary()) return false
                 else {
-                    println("Возвращена книга: ${book.title}")
+                    notifier.send("Возвращена книга: ${book.title}")
                     return true
                 }
             }
@@ -132,9 +132,10 @@ class Library(private val books: Array<Book>, private val notifier: Notifier) {
 
     fun report(): String {
         var str: String = ""
+        if (books.size < 1) return "Библиотека пуста"
         for (book in books) {
             str += "${book.id}. ${book.title} — ${book.author}: " +
-                    "${if (book.isAvailable) "доступна" else "выдана"}\n"
+                    if (book.isAvailable) "доступна" else "выдана"
         }
         return str
     }
