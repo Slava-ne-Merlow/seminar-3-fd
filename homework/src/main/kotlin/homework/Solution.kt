@@ -136,6 +136,7 @@ class Library(private val books: Array<Book>, private val notifier: Notifier) {
         for (book in books) {
             str += "${book.id}. ${book.title} — ${book.author}: " +
                     if (book.isAvailable) "доступна" else "выдана"
+            if (books.indexOf(book) != books.size - 1) str += "\n"
         }
         return str
     }
