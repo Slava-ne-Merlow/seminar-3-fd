@@ -7,6 +7,7 @@ enum class Genre(val label: String) {
 }
 
 object LibraryRules {
+
     fun loanDays(genre: Genre): Int {
         return when (genre) {
             Genre.FANTASY -> 21
@@ -17,9 +18,9 @@ object LibraryRules {
 }
 
 data class BookInfo(
-    val genre: Genre,
     val title: String,
-    val author: String
+    val author: String,
+    val genre: Genre
 )
 
 class Book(
@@ -35,6 +36,10 @@ class Book(
         require(id>0)
         require(title.isNotBlank())
         require(author.isNotBlank())
+    }
+
+    fun info(): BookInfo {
+        return BookInfo(title, author, genre)
     }
 
     fun borrow(): Boolean {
@@ -62,9 +67,9 @@ class ConsoleNotifier : Notifier {
 
 class CountingNotifier : Notifier {
     var sentCount: Int = 0
-    private set
+        private set
     var lastMessage: String = ""
-    private set
+        private set
 
     override fun send(message: String) {
         sentCount++
@@ -73,35 +78,43 @@ class CountingNotifier : Notifier {
 }
 
 class Library(private val books: Array<Book>, private val notifier: Notifier) {
-    private fun findBook(id: Int): Book? {
-        if (id <=0) { return null }
-        for (book in books) {
-            if (book.id == id) { return book }
-        }
-        return null
-    }
+
     fun hasBook(id: Int): Boolean {
-        return findBook(id) != null
+        if (id <= 0) return false
+        for (book in books) {
+            if (book.id == id) return true
+        }
+        return false
     }
 
     fun borrowBook(id: Int): Boolean {
-        val book = findBook(id) ?: return false
-        if (!book.borrow()) return false
-        notifier.send("Выдана книга: ${book.title}")
-        return true
+        if (id <= 0) return false
+        for (book in books) {
+            if (book.id == id) {
+                if (!book.borrow()) return false
+                notifier.send("Выдана книга: ${book.title}")
+                return true
+            }
+        }
+        return false
     }
 
     fun returnBook(id: Int): Boolean {
-        val book = findBook(id) ?: return false
-        if (!book.returnToLibrary()) return false
-        notifier.send("Возращена книга: ${book.title}")
-        return true
+        if (id <= 0) return false
+        for (book in books) {
+            if (book.id == id) {
+                if (!book.returnToLibrary()) return false
+                notifier.send("Возвращена книга: ${book.title}")
+                return true
+            }
+        }
+        return false
     }
 
     fun availableCount(): Int {
         var count = 0
         for (book in books) {
-            if(book.isAvailable) count++
+            if (book.isAvailable) count++
         }
         return count
     }
@@ -115,13 +128,15 @@ class Library(private val books: Array<Book>, private val notifier: Notifier) {
     }
 
     fun report(): String {
-        if(books.isEmpty()) return "Библиотека пуста"
+        if (books.isEmpty()) return "Библиотека пуста"
         var result = ""
         for (i in 0 until books.size) {
-            val book= books[i]
+            val book = books[i]
             val status = if (book.isAvailable) "доступна" else "выдана"
-            result += "${book.id}. ${book.title} - ${book.author}: $status"
-            if (i<books.size - 1) {result+="\n"}
+            result += "${book.id}. ${book.title} — ${book.author}: $status"
+            if (i < books.size - 1) {
+                result += "\n"
+            }
         }
         return result
     }
