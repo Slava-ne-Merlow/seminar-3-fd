@@ -6,6 +6,29 @@ import seminar.task03.TravelCard
 // Например: import seminar.task04.CourierDelivery
 
 fun main() {
+
+    class TravelCard(initialTrips: Int) {
+        var remainingTrips: Int = initialTrips
+            private set
+
+        init {
+            require(initialTrips >= 0)
+
+        fun topUp(trips: Int) {
+            require(trips > 0)
+            remainingTrips += trips
+        }
+
+        fun ride(): Boolean {
+            if (remainingTrips > 0) {
+                remainingTrips--
+                return true
+            }
+            return false
+        }
+    }
+        }
+
     println("Здесь можно вызывать функции и классы из заданий.")
     // Раскомментируйте нужный вызов после реализации функции.
      println(transformTask01(129))
